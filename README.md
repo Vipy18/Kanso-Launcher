@@ -108,8 +108,8 @@ adb shell dumpsys activity activities | grep mResumedActivity
 This repository includes three automated workflows under `.github/workflows/`:
 
 1. **`block-keystores.yml` (`block-keystores`)**: Runs on every push and pull request (including forks) to block any `*.jks`, `*.keystore`, `*.p12`, `*.pfx`, or `*.bks` file in the tracked tree or diff.
-2. **`debug-apk.yml`**: Builds `kanso-launcher-debug.apk` on `main` pushes, pull requests, and manual dispatches, uploads it as an Actions artifact, and commits it to the repo root on `main`. Uses `DEBUG_KEYSTORE_BASE64` if set, or auto-generates a temporary runner debug keystore so fork PRs build cleanly without secrets.
-3. **`release-apk.yml`**: Builds, aligns, and signs `kanso-launcher-release.apk` with Android SDK `apksigner` using Release GitHub Secrets, uploads it as an Actions artifact, commits it to the repo root on `main` pushes, and publishes a GitHub Release on `v*` tags.
+2. **`debug-apk.yml`**: Builds `kanso-launcher-debug.apk` on `main` pushes, pull requests, and manual dispatches, uploads it as an Actions artifact, and updates the rolling `latest` GitHub Release on `main`. Uses `DEBUG_KEYSTORE_BASE64` if set, or auto-generates a temporary runner debug keystore so fork PRs build cleanly without secrets.
+3. **`release-apk.yml`**: Builds, aligns, and signs `kanso-launcher-release.apk` with Android SDK `apksigner` using Release GitHub Secrets, uploads it as an Actions artifact, updates the rolling `latest` GitHub Release on `main`, and publishes a versioned GitHub Release on `v*` tags.
 
 ### Required GitHub Repository Secrets
 

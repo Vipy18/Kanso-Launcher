@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: root-apk-push-${{ github.ref }}
+  group: rolling-release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -162,24 +162,19 @@ jobs:
           path: kanso-launcher-release.apk
           retention-days: 90
 
-      - name: Commit Release APK to repository root
+      - name: Publish Release APK to rolling GitHub Release
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/'))
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -f "${GITHUB_WORKSPACE}/debug.keystore"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f kanso-launcher-release.apk
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(ci): update kanso-launcher-release.apk [skip ci]"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo "No changes to kanso-launcher-release.apk"
-          fi
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest
+          target_commitish: ${{ github.sha }}
+          name: "Latest Build"
+          body: "Automated rolling Debug and Release APKs built from main (${{ github.sha }})."
+          prerelease: true
+          overwrite_files: true
+          files: kanso-launcher-release.apk
 
-      - name: Publish GitHub Release
+      - name: Publish versioned GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
